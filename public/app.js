@@ -5,6 +5,14 @@ function postedTime(x){const t=Date.parse(x.datePosted||'');return Number.isFini
 function newestFirst(a,b){return postedTime(b)-postedTime(a)||((Date.parse(b.firstSeen||'')||0)-(Date.parse(a.firstSeen||'')||0))||a.company.localeCompare(b.company)}
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 let saved=new Set(read('skynet-saved',[]));
+const storedApplied=read('skynet-applied',[]);
+const applied=new Set(Array.isArray(storedApplied)?storedApplied.filter(id=>typeof id==='string'):[]);
+let hideApplied=read('skynet-hide-applied',false)===true;
+function persistAppliedPreference(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value))}
+ catch{$('applied-storage-status').textContent='Changes are available for this visit only because browser storage is unavailable.'}
+}
+$('hide-applied').checked=hideApplied;
 if(read('skynet-dark',false))document.body.classList.add('dark');
 function idFor(x){return `${x.company}|${x.title}|${x.url}`}
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
@@ -17,12 +25,13 @@ function matchesKeywords(listing, include, exclude) {
  return include.every(keyword => text.includes(keyword)) &&
    !exclude.some(keyword => text.includes(keyword));
 }
-function render(){
+function render(focusAppliedId){
  const q=$('search').value.trim().toLowerCase(),loc=$('location').value.trim().toLowerCase(),type=$('type').value,days=Number($('date').value);
  const include=splitKeywords($('include').value),exclude=splitKeywords($('exclude').value);
  visible=listings.filter(x=>{
   if(!matchesKeywords(x,include,exclude))return false;
   const searchable=`${x.title} ${x.company} ${x.tags||''} ${x.terms||''}`.toLowerCase();
+  if(hideApplied&&applied.has(idFor(x)))return false;
   if(mode==='saved'&&!saved.has(idFor(x)))return false;
   if(q&&!searchable.includes(q))return false;
   if(loc&&!x.location.toLowerCase().includes(loc))return false;
@@ -41,12 +50,28 @@ function render(){
   const card=el('article','job'),top=el('div','job-top'),logo=el('div','company-logo',(x.company||'?').slice(0,2).toUpperCase()),save=el('button','save'+(saved.has(idFor(x))?' is-saved':''),saved.has(idFor(x))?'♥':'♡');
   save.setAttribute('aria-label',`Save ${x.title}`);save.onclick=()=>{const id=idFor(x);saved.has(id)?saved.delete(id):saved.add(id);localStorage.setItem('skynet-saved',JSON.stringify([...saved]));render()};top.append(logo,save);
   card.append(top,el('h3','',x.title),el('p','company',x.company));const tags=el('div','tags');for(const text of [x.location,x.terms].filter(Boolean)){tags.append(el('span','tag',text))}card.append(tags);
+  const isApplied=applied.has(idFor(x));
+  const appliedButton=el('button','mark-applied'+(isApplied?' is-applied':''),isApplied?'✓ Applied':'Mark as applied');
+  appliedButton.type='button';
+  appliedButton.setAttribute('aria-pressed',String(isApplied));
+  appliedButton.setAttribute('aria-label',`${isApplied?'Undo applied status for':'Mark as applied:'} ${x.title} at ${x.company}`);
+  appliedButton.onclick=()=>{
+   const id=idFor(x);applied.has(id)?applied.delete(id):applied.add(id);
+   persistAppliedPreference('skynet-applied',[...applied]);render(id);
+   if(hideApplied)$('hide-applied').focus();
+  };
+  card.append(appliedButton);
   const bottom=el('div','job-bottom');bottom.append(el('small','',x.datePosted?`Posted ${new Date(x.datePosted).toLocaleDateString()}`:'Posting date unavailable'));
-  if(x.url&&/^https?:\/\//i.test(x.url)){const a=el('a','apply','View opportunity ↗');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';bottom.append(a)}card.append(bottom);container.append(card)
+  if(x.url&&/^https?:\/\//i.test(x.url)){const a=el('a','apply','View opportunity ↗');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';bottom.append(a)}card.append(bottom);container.append(card);
+  if(focusAppliedId===idFor(x))appliedButton.focus();
  }
 }
 for(const id of ['search','include','exclude','location','type','date'])$(id).addEventListener('input',()=>{page=0;render()});
-$('reset').onclick=()=>{for(const id of ['search','include','exclude','location','type','date'])$(id).value='';page=0;render()};
+$('hide-applied').addEventListener('change',()=>{
+ hideApplied=$('hide-applied').checked;
+ persistAppliedPreference('skynet-hide-applied',hideApplied);page=0;render();
+});
+$('reset').onclick=()=>{for(const id of ['search','include','exclude','location','type','date'])$(id).value='';hideApplied=false;$('hide-applied').checked=false;persistAppliedPreference('skynet-hide-applied',false);page=0;render()};
 $('prev').onclick=()=>{if(page>0){page--;render()}};$('next').onclick=()=>{if((page+1)*size<visible.length){page++;render()}};
 $('nav-all').onclick=()=>switchMode('all');$('nav-saved').onclick=()=>switchMode('saved');
 function switchMode(m){mode=m;page=0;$('nav-all').classList.toggle('active',m==='all');$('nav-saved').classList.toggle('active',m==='saved');render()}
