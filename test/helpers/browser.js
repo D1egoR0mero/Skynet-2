@@ -16,6 +16,7 @@ function element(tag = 'div') {
         return force;
       },
     },
+    focus() { this.focused = true; },
     append(...children) { this.children.push(...children); },
     replaceChildren(...children) { this.children = children; },
     setAttribute(name, value) { this.attributes[name] = value; },
