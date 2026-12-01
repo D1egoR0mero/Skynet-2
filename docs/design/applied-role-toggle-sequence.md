@@ -5,7 +5,7 @@ One diagram per scenario; this diagram covers page load with restoration plus ma
 ## Diagram
 
 ```
-[ Student ]   [:AppliedControl]   [:App render()]   [:LocalStorage]   [:HideControl]
+[ Student ]   [:AppliedControl]   [:App]   [:LocalStorage]   [:HideControl]
      :                :                   :                 :                 :
 == Fragment A: page load - restore applied set and hide preference, then render ==
      : 1. open/reload:                  :                 :                 :
@@ -30,7 +30,7 @@ One diagram per scenario; this diagram covers page load with restoration plus ma
 == Fragment B: mark applied while hiding is off ==
      : 9. click       :                   :                 :                 :
      |--------------->|                   :                 :                 :
-     :                | 10. toggleApplied(idFor(x))          :                 :
+     :                | 10. toggle idFor(x)          :                 :
      :                |------------------>|                 :                 :
      :                :                   | 11. setItem skynet-applied       :
      :                :                   |---------------->|                 :
@@ -46,7 +46,7 @@ One diagram per scenario; this diagram covers page load with restoration plus ma
 == Fragment C: mark applied while hiding is on - card is removed, focus moves to checkbox ==
      : 15. click      :                   :                 :                 :
      |--------------->|                   :                 :                 :
-     :                | 16. toggleApplied(id)              :                 :
+     :                | 16. toggle id              :                 :
      :                |------------------>|                 :                 :
      :                :                   | 17. setItem skynet-applied       :
      :                :                   |---------------->|                 :
@@ -59,7 +59,7 @@ One diagram per scenario; this diagram covers page load with restoration plus ma
 == Fragment D: undo applied ==
      : 20. click      :                   :                 :                 :
      |--------------->|                   :                 :                 :
-     :                | 21. toggleApplied(id) removes      :                 :
+     :                | 21. remove id (toggle)      :                 :
      :                |------------------>|                 :                 :
      :                :                   | 22. setItem skynet-applied       :
      :                :                   |---------------->|                 :
@@ -123,41 +123,43 @@ One diagram per scenario; this diagram covers page load with restoration plus ma
 
 | # | From → To | Message | Kind |
 |---|-----------|---------|------|
-| 1 | [Student] → [:App render()] | open or reload the page; `load()` requests listings and calls `render()` | call |
-| 2 | [:App render()] → [:LocalStorage] | `getItem('skynet-applied')` via `read()` | call |
-| 3 | [:LocalStorage] → [:App render()] | returns the stored JSON, or `null`/invalid text | return |
-| 4 | [:App render()] → [:App render()] | accept only an array and keep only string entries; build the `applied` set | self-call |
-| 5 | [:App render()] → [:LocalStorage] | `getItem('skynet-hide-applied')` via `read()` | call |
-| 6 | [:LocalStorage] → [:App render()] | returns the stored JSON, or `null`/invalid text | return |
-| 7 | [:App render()] → [:HideControl] | set `#hide-applied.checked` to `hideApplied` (true only when stored value is exactly `true`) | call |
-| 8 | [:App render()] → [:AppliedControl] | render each card; apply the `is-applied` class, "✓ Applied", and `aria-pressed="true"` when its identity is in the set | call |
+| 1 | [Student] → [:App] | open or reload the page; module initialisation runs, then `load()` requests listings and calls `render()` | call |
+| 2 | [:App] → [:LocalStorage] | `getItem('skynet-applied')` via `read()` | call |
+| 3 | [:LocalStorage] → [:App] | returns the stored JSON, or `null`/invalid text | return |
+| 4 | [:App] → [:App] | accept only an array and keep only string entries; build the `applied` set | self-call |
+| 5 | [:App] → [:LocalStorage] | `getItem('skynet-hide-applied')` via `read()` | call |
+| 6 | [:LocalStorage] → [:App] | returns the stored JSON, or `null`/invalid text | return |
+| 7 | [:App] → [:HideControl] | set `#hide-applied.checked` to `hideApplied` (true only when stored value is exactly `true`) | call |
+| 8 | [:App] → [:AppliedControl] | render each card; apply the `is-applied` class, "✓ Applied", and `aria-pressed="true"` when its identity is in the set | call |
 | 9 | [Student] → [:AppliedControl] | click, or press Enter/Space on, "Mark as applied" while hiding is off | call |
-| 10 | [:AppliedControl] → [:App render()] | `toggleApplied(idFor(x))` adds the identity | call |
-| 11 | [:App render()] → [:LocalStorage] | `setItem('skynet-applied', JSON.stringify([...applied]))` | call |
-| 12 | [:LocalStorage] → [:App render()] | write succeeds | return |
-| 13 | [:App render()] → [:App render()] | `render(idFor(x))` re-filters, clamps the page, and rebuilds cards | self-call |
-| 14 | [:App render()] → [:AppliedControl] | replacement button shows "✓ Applied" with `aria-pressed="true"` and receives focus | call |
+| 10 | [:AppliedControl] → [:App] | toggle `idFor(x)` in the `applied` set (`app.js:59`) to add the identity | call |
+| 11 | [:App] → [:LocalStorage] | `setItem('skynet-applied', JSON.stringify([...applied]))` | call |
+| 12 | [:LocalStorage] → [:App] | write succeeds | return |
+| 13 | [:App] → [:App] | `render(idFor(x))` re-filters, clamps the page, and rebuilds cards | self-call |
+| 14 | [:App] → [:AppliedControl] | replacement button shows "✓ Applied" with `aria-pressed="true"` and receives focus | call |
 | 15 | [Student] → [:AppliedControl] | click "Mark as applied" while hiding is on | call |
-| 16 | [:AppliedControl] → [:App render()] | `toggleApplied(idFor(x))` adds the identity | call |
-| 17 | [:App render()] → [:LocalStorage] | `setItem('skynet-applied', ...)` | call |
-| 18 | [:App render()] → [:App render()] | `render(id)`; the `hideApplied && applied.has(idFor(x))` predicate removes the card and the page clamps | self-call |
-| 19 | [:App render()] → [:HideControl] | `#hide-applied.focus()` because the activated card was removed | call |
+| 16 | [:AppliedControl] → [:App] | toggle `idFor(x)` in the `applied` set (`app.js:59`) to add the identity | call |
+| 17 | [:App] → [:LocalStorage] | `setItem('skynet-applied', ...)` | call |
+| 18 | [:App] → [:App] | `render(id)`; the `hideApplied && applied.has(idFor(x))` predicate removes the card and the page clamps | self-call |
+| 19 | [:App] → [:HideControl] | `#hide-applied.focus()` because the activated card was removed | call |
 | 20 | [Student] → [:AppliedControl] | click "✓ Applied" to undo | call |
-| 21 | [:AppliedControl] → [:App render()] | `toggleApplied(idFor(x))` removes the identity | call |
-| 22 | [:App render()] → [:LocalStorage] | `setItem('skynet-applied', ...)` | call |
-| 23 | [:App render()] → [:AppliedControl] | replacement shows "Mark as applied" with `aria-pressed="false"` and receives focus | call |
+| 21 | [:AppliedControl] → [:App] | toggle `idFor(x)` in the `applied` set (`app.js:59`) to remove the identity | call |
+| 22 | [:App] → [:LocalStorage] | `setItem('skynet-applied', ...)` | call |
+| 23 | [:App] → [:AppliedControl] | replacement shows "Mark as applied" with `aria-pressed="false"` and receives focus | call |
 | 24 | [Student] → [:HideControl] | change the "Hide applied roles" checkbox | call |
-| 25 | [:HideControl] → [:App render()] | `hideApplied = #hide-applied.checked` | call |
-| 26 | [:App render()] → [:LocalStorage] | `setItem('skynet-hide-applied', JSON.stringify(hideApplied))` | call |
-| 27 | [:App render()] → [:App render()] | `page = 0`; `render()` | self-call |
-| 28 | [Student] → [:App render()] | click Clear filters (`#reset`) | call |
-| 29 | [:App render()] → [:App render()] | empty the six search/select controls; `hideApplied = false`; `page = 0`; do not modify the applied set | self-call |
-| 30 | [:App render()] → [:HideControl] | set `#hide-applied.checked = false` | call |
-| 31 | [:App render()] → [:LocalStorage] | `setItem('skynet-hide-applied', JSON.stringify(false))` | call |
-| 32 | [:App render()] → [:App render()] | `render()` with the applied set and badges preserved | self-call |
-| 33 | [:App render()] → [:LocalStorage] | any `setItem` in messages 11, 17, 22, 26, or 31 throws | call |
-| 34 | [:LocalStorage] → [:App render()] | the thrown error propagates to `persistAppliedPreference` | return |
-| 35 | [:App render()] → [:App render()] | catch: write "Changes are available for this visit only…" into `#applied-storage-status` | self-call |
-| 36 | [:App render()] → [:AppliedControl] | continue; in-memory state and rendering proceed for this visit | call |
+| 25 | [:HideControl] → [:App] | `hideApplied = #hide-applied.checked` | call |
+| 26 | [:App] → [:LocalStorage] | `setItem('skynet-hide-applied', JSON.stringify(hideApplied))` | call |
+| 27 | [:App] → [:App] | `page = 0`; `render()` | self-call |
+| 28 | [Student] → [:App] | click Clear filters (`#reset`) | call |
+| 29 | [:App] → [:App] | empty the six search/select controls; `hideApplied = false`; `page = 0`; do not modify the applied set | self-call |
+| 30 | [:App] → [:HideControl] | set `#hide-applied.checked = false` | call |
+| 31 | [:App] → [:LocalStorage] | `setItem('skynet-hide-applied', JSON.stringify(false))` | call |
+| 32 | [:App] → [:App] | `render()` with the applied set and badges preserved | self-call |
+| 33 | [:App] → [:LocalStorage] | any `setItem` in messages 11, 17, 22, 26, or 31 throws | call |
+| 34 | [:LocalStorage] → [:App] | the thrown error propagates to `persistAppliedPreference` | return |
+| 35 | [:App] → [:App] | catch: write "Changes are available for this visit only…" into `#applied-storage-status` | self-call |
+| 36 | [:App] → [:AppliedControl] | continue; in-memory state and rendering proceed for this visit | call |
 
 Messages 15–19 describe the hiding variant of a mark, 20–23 the undo path, 24–27 the hide toggle, 28–32 Clear filters, and 33–36 the alternate failure path; they are mutually exclusive sub-flows, and numbering continues in reading order so every step has one identifier.
+
+Fragment A messages 2–7 execute at module initialisation (`app.js:8–15`), before `load()` or `render()` is called; message 8 executes inside `render()` (`app.js:28–68`). The `[:App]` participant therefore covers both module-level code and the render function.
