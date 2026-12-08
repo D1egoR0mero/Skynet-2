@@ -1,52 +1,102 @@
 # Skynet Internship Finder
 
-Authors: Colin Michael (rcolinmichael), Connor Williams (williamsconnor24), Stephen Hull (stephenhull)
+## Project Overview
 
-The project is designed to help students in the search for internships. Currently Handshake is the main way for finding internships with Virginia Tech. The issue with Handshake is that it does not have search functions to help students find the exact internships they are looking for. Our group (Skynet) is setting out to make a website that will have greater features than what is currently available. We will find these features by surveying students on how they perceive the current system and what they would want to see added. Before this becomes a website we will be developing a prototype. This prototype will be a terminal based design that will emulate the options users will have with our potential service.  
+Skynet Internship Finder is a web application designed to help students find internships more efficiently. Many existing internship platforms make it difficult for students to narrow down listings based on their specific interests, skills, and preferred locations.
+
+Skynet addresses this problem by collecting internship listings from multiple sources and providing customizable search and filtering options. Students can browse opportunities, save internships they are interested in, and keep track of positions they have already applied to.
+
+The project originally started as a terminal-based prototype and was later developed into a web application with a more accessible and interactive user interface.
 
 ## Features
 
-* 🔎 Search and collect internship listings
-* 🎯 Funnel-style filtering
-* 📍 Location-specific filtering
-* 🏢 Company/industry keyword filtering
-* 🎓 Major-related keyword filtering
-* 🔤 Custom include/exclude keyword filtering
-* 📄 Paginated results
-* 🔗 Full clickable application URLs
+- **Internship Discovery:** Collect internship listings from multiple sources, including SimplifyJobs, Greenhouse, and Lever.
+- **Search:** Search for internships based on job titles, companies, and keywords.
+- **Location Filtering:** Narrow down internships based on preferred locations.
+- **Keyword Filtering:** Include or exclude specific keywords and phrases.
+- **Opportunity Type Filtering:** Filter listings based on opportunity type.
+- **Posting Date Filtering:** Find internships based on when they were posted.
+- **Saved Roles:** Save internships to view later.
+- **Application Tracking:** Mark internships as applied and filter out positions that have already been applied to.
+- **Light and Dark Mode:** Switch between light and dark themes.
+- **Automatic and Manual Refresh:** Update internship listings without restarting the application.
+- **Application Links:** Access the original application page directly from each listing.
 
----
+## Technologies Used
+
+- JavaScript
+- HTML
+- CSS
+- Node.js
+- Express.js
+- Git and GitHub
+- GitHub Actions
+- ESLint
+
+## Installation and Setup
+
+### Prerequisites
+
+- Node.js 20 or newer
+- npm
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/D1egoR0mero/Skynet-2.git
+cd Skynet-2
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Start the web application
+
+```bash
+npm run web
+```
+
+### 4. Open the application
+
+Open the following address in your browser:
+
+[http://localhost:3000](http://localhost:3000)
+
+Keep the terminal running while using the application. To stop the application, press `Ctrl + C` in the terminal.
+
+## Using the Application
+
+1. Open the web application in your browser.
+2. Browse the available internship listings in the Explore view.
+3. Use the search bar and filters to narrow down the results.
+4. Save internships that you are interested in.
+5. Click an internship's application link to visit the original job posting.
+6. Mark internships as applied after submitting an application.
+7. Use the Saved view to revisit previously saved opportunities.
+
+## Keyword Filtering
+
+The application supports separate include and exclude keyword fields. Multiple keywords or phrases can be separated using commas.
 
 ### Include Keywords
 
-Include keywords use **AND logic**.
+Include keywords use **AND logic**, meaning that every included keyword must appear in the listing's title or company text.
 
 For example:
 
 ```text
-the, walt, disney, company
+software, engineering, intern
 ```
 
-A listing must contain **all four keywords** to survive the filter:
-
-```text
-the       ✓
-walt      ✓
-disney    ✓
-company   ✓
-```
-
-A listing containing only:
-
-```text
-walt disney company
-```
-
-would not pass because it is missing `the`.
+A listing must contain all three keywords to appear in the results.
 
 ### Exclude Keywords
 
-Exclude keywords use **OR logic**.
+Exclude keywords use **OR logic**, meaning that a listing is removed if it contains any of the excluded keywords.
 
 For example:
 
@@ -54,162 +104,102 @@ For example:
 senior, manager, director
 ```
 
-A listing is removed if it contains **any one** of those keywords.
+Any listing containing one or more of these keywords will be removed from the results.
+
+Keyword matching is case-insensitive, ignores surrounding spaces, and uses literal substring matching.
+
+Keyword filters can be combined with the other available search filters. The Clear Filters button resets the search filters while keeping the selected Explore or Saved view.
+
+## System Architecture
+
+Skynet uses a client-server architecture consisting of three main components:
+
+- **Frontend:** Built using HTML, CSS, and JavaScript. It displays internship listings and handles user interactions, filtering, saved roles, application tracking, and theme switching.
+- **Backend:** Built using Node.js and Express.js. It handles requests from the frontend, collects internship listings, and manages cached data.
+- **Data Sources:** Internship listings are collected from external sources, including SimplifyJobs and configured Greenhouse and Lever job boards.
+
+## Project Structure
 
 ```text
-"Software Engineer"           → ✓ Keep
-"Senior Software Engineer"    → ✗ Remove
-"Engineering Manager"         → ✗ Remove
-"Director of Engineering"     → ✗ Remove
+Skynet-2/
+├── public/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+├── src/
+│   └── sources/
+├── data/
+├── docs/
+│   ├── ai/
+│   ├── design/
+│   ├── requirements/
+│   └── testing/
+├── test/
+├── .github/
+│   └── workflows/
+├── server.js
+├── job-boards.json
+├── package.json
+└── README.md
 ```
 
-This allows you to require multiple characteristics while easily removing unwanted positions.
+- `public/` — Frontend files for the web application.
+- `src/` — Internship collection and processing logic.
+- `data/` — Cached internship listings.
+- `docs/` — Project requirements, design decisions, testing documentation, and AI usage disclosures.
+- `test/` — Automated tests.
+- `.github/workflows/` — GitHub Actions workflows.
+- `server.js` — Web application server.
+- `job-boards.json` — Configuration for external job boards.
+- `package.json` — Project dependencies and npm scripts.
 
----
+## Testing
 
-## Example
-
-Suppose you enter:
-
-```text
-Include:
-the, walt, disney, company
-
-Exclude:
-senior, manager
-```
-
-A listing such as:
-
-```text
-Software Engineering Intern
-The Walt Disney Company
-```
-
-passes the filter.
-
-A listing such as:
-
-```text
-Senior Software Engineering Intern
-The Walt Disney Company
-```
-
-is removed because it contains `senior`.
-
----
-
-## Pagination
-
-Results are displayed in pages based on the supplied `limit`.
-
-For example:
-
-```js
-await displayResults(pool, appliedFilterLabels, 10);
-```
-
-If there are 47 results, the program displays:
-
-```text
-Page 1 of 3
-
-1. Software Engineering Intern
-   Company — Location
-   https://...
-
-...
-
-20. Software Engineering Intern
-    Company — Location
-    https://...
-```
-
-Use the keyboard to navigate:
-
-```text
-n = next page
-p = previous page
-q = quit
-```
-
-The terminal is cleared whenever the page changes.
-
----
-
-## Application Links
-
-Application URLs are displayed as complete URLs rather than being placed inside a fixed-width table.
-
-Example:
-
-```text
-1. Software Engineering Intern
-   Disney — Orlando, FL
-   https://example.com/jobs/software-engineering-intern
-```
-
-This allows supported terminals to recognize the URL as a clickable link.
-
----
-
-## Installation
-
-Clone the repository and install dependencies:
+Run all automated tests using:
 
 ```bash
-npm install
+npm test
 ```
 
-Then run the application using the project's configured npm script.
+The tests cover functionality including:
 
-For example:
+- Internship data sources
+- Server endpoints
+- Internship listing display
+- Search and filtering
+- Include and exclude keywords
+- User interface functionality
+- Applied-role tracking
 
-```bash
-npm start
-```
+Tests use fixture data instead of making requests to live internship providers. Server integration tests require an environment that supports local listening sockets.
 
-or:
+Additional testing documentation is available in [PM2.1 Test Coverage](docs/testing/PM2.1-test-coverage.md).
 
-```bash
-node src/index.js
-```
+## Continuous Integration
 
-depending on the project's entry point.
+The project uses GitHub Actions to automate continuous integration and support code quality and testing throughout development. ESLint is used to help maintain consistent code quality.
 
----
+## Project Documentation
 
-## Dependencies
+- [Requirements](docs/requirements/)
+- [Design Documentation](docs/design/)
+- [Testing Documentation](docs/testing/)
+- [Verification Report](docs/verification-report.md)
+- [AI Usage Documentation](docs/ai/)
+- [PM2.2 AI Assistance Disclosure](docs/ai/PM2.2-ai-usage.md)
 
-The CLI display currently uses:
+## Contributors
 
-* [`cli-table3`](https://www.npmjs.com/package/cli-table3)
-* [`chalk`](https://www.npmjs.com/package/chalk)
-* Node.js `readline`
+### Original Project Authors
 
-Install them with:
+- Colin Michael (rcolinmichael)
+- Connor Williams (williamsconnor24)
+- Stephen Hull (stephenhull)
 
-```bash
-npm install cli-table3 chalk
-```
+### Skynet-2 Development Team
 
-`readline` is included with Node.js and does not need to be installed separately.
-
-## Web application and tests
-
-Requires Node.js 20 or newer. Run `npm run web`, then open
-`http://localhost:3000`. `npm start` continues to launch the CLI.
-
-The web page supports separate **Include keywords** and **Exclude keywords**
-fields. Separate keywords or phrases with commas. Every included keyword must
-appear in the title/company text; any excluded keyword removes the listing.
-Matching ignores capitalization and surrounding spaces and uses literal substring
-matching. These fields work together with general search, location, opportunity
-type, posting date, and saved roles. **Clear filters** clears both keyword fields
-and the other search filters, while keeping the selected Explore/Saved view.
-
-Run all automated tests with `npm test`. Tests use fixture data and do not call
-live listing providers. Server integration tests start a temporary local HTTP
-server, so the execution environment must allow local listening sockets.
-See [PM2.1 coverage](docs/testing/PM2.1-test-coverage.md) and
-[AI assistance disclosure](docs/ai/PM2.2-ai-usage.md).
+- Sandhya Bontu
+- Diego Romero
+- Ayesha Saiyed
+- Seoyeon Kim
+- Jannie Torrico
